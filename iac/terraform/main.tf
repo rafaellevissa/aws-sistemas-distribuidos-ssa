@@ -31,11 +31,12 @@ module "us_east_1" {
   log_retention_days    = var.log_retention_days
 
   # Regiao primaria: cria banco + Secret + bucket S3.
-  create_database      = true
-  db_instance_class    = var.db_instance_class
-  db_allocated_storage = var.db_allocated_storage
-  db_name              = var.db_name
-  db_multi_az          = var.db_multi_az
+  create_database        = true
+  create_db_read_replica = false
+  db_instance_class      = var.db_instance_class
+  db_allocated_storage   = var.db_allocated_storage
+  db_name                = var.db_name
+  db_multi_az            = var.db_multi_az
 
   create_s3_bucket = true
   s3_bucket_name   = var.s3_bucket_name
@@ -64,14 +65,16 @@ module "eu_central_1" {
   log_group_name        = var.log_group_name
   log_retention_days    = var.log_retention_days
 
-  # Regiao secundaria: NAO cria banco/S3; consome os da primaria.
-  create_database  = false
-  create_s3_bucket = false
-  db_host          = module.us_east_1.db_host
-  db_secret_name   = module.us_east_1.db_secret_name
-  db_secret_region = "us-east-1"
-  s3_bucket_name   = module.us_east_1.s3_bucket_name
-  s3_bucket_region = "us-east-1"
+  # Regiao secundaria: cria read replica do banco; consome secret e S3 da primaria.
+  create_database        = false
+  create_db_read_replica = true
+  db_source_arn          = module.us_east_1.db_arn
+  create_s3_bucket       = false
+  db_host                = module.us_east_1.db_host
+  db_secret_name         = module.us_east_1.db_secret_name
+  db_secret_region       = "us-east-1"
+  s3_bucket_name         = module.us_east_1.s3_bucket_name
+  s3_bucket_region       = "us-east-1"
 }
 
 # ----------------------------------------------------------------------------
@@ -127,9 +130,10 @@ module "dashboard" {
     aws = aws.us_east_1
   }
 
-  dashboard_name         = "${var.environment_name}-requests"
-  log_group_name         = var.log_group_name
-  db_instance_identifier = "${var.environment_name}-mysql"
+  dashboard_name             = "${var.environment_name}-requests"
+  log_group_name             = var.log_group_name
+  db_instance_identifier     = "${var.environment_name}-mysql"
+  db_read_replica_identifier = module.eu_central_1.db_read_replica_identifier
 
   us_east_1_load_balancer_full_name = module.us_east_1.load_balancer_full_name
   us_east_1_target_group_full_name  = module.us_east_1.target_group_full_name

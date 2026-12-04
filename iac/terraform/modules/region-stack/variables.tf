@@ -94,6 +94,18 @@ variable "db_multi_az" {
   default     = false
 }
 
+variable "create_db_read_replica" {
+  type        = bool
+  description = "Se true, cria uma read replica do RDS nesta regiao."
+  default     = false
+}
+
+variable "db_source_arn" {
+  type        = string
+  description = "ARN da instancia RDS primaria usada como origem da read replica."
+  default     = ""
+}
+
 # ---- Consumo do banco por regioes secundarias ----
 variable "db_host" {
   type        = string

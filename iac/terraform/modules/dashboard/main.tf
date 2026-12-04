@@ -200,6 +200,43 @@ resource "aws_cloudwatch_dashboard" "requests" {
             ["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", var.db_instance_identifier]
           ]
         }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 32
+        width  = 12
+        height = 6
+        properties = {
+          title   = "RDS Read Replica - Replication Lag"
+          region  = "eu-central-1"
+          view    = "timeSeries"
+          stacked = false
+          period  = 300
+          stat    = "Average"
+          metrics = [
+            ["AWS/RDS", "ReplicaLag", "DBInstanceIdentifier", var.db_read_replica_identifier]
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 12
+        y      = 32
+        width  = 12
+        height = 6
+        properties = {
+          title   = "RDS Read Replica - CPU Utilization"
+          region  = "eu-central-1"
+          view    = "timeSeries"
+          stacked = false
+          period  = 300
+          stat    = "Average"
+          yAxis   = { left = { min = 0, max = 100 } }
+          metrics = [
+            ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", var.db_read_replica_identifier]
+          ]
+        }
       }
     ]
   })

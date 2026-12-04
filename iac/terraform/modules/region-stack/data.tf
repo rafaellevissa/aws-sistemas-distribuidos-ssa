@@ -1,5 +1,5 @@
 # ============================================================================
-# 3. SECRETS MANAGER & RDS (MySQL)  -- apenas na regiao primaria
+# 3. SECRETS MANAGER & RDS (MySQL) -- primario e read replica cross-region
 # Tolerancia a falhas nos dados e seguranca de credenciais.
 # ============================================================================
 resource "random_password" "db" {
@@ -60,6 +60,32 @@ resource "aws_db_instance" "this" {
   skip_final_snapshot         = true            # Didatico: evita snapshot final no destroy
   deletion_protection         = false
   allow_major_version_upgrade = false
+
+  tags = local.common_tags
+}
+
+resource "aws_db_subnet_group" "read_replica" {
+  count = var.create_db_read_replica ? 1 : 0
+
+  name        = "${var.environment_name}-db-replica-subnets"
+  description = "Subnets para a read replica do banco"
+  subnet_ids  = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+
+  tags = local.common_tags
+}
+
+resource "aws_db_instance" "read_replica" {
+  count = var.create_db_read_replica ? 1 : 0
+
+  identifier                 = "${var.environment_name}-mysql-read-replica"
+  replicate_source_db        = var.db_source_arn
+  instance_class             = var.db_instance_class
+  db_subnet_group_name       = aws_db_subnet_group.read_replica[0].name
+  vpc_security_group_ids     = [aws_security_group.rds_replica[0].id]
+  publicly_accessible        = false
+  auto_minor_version_upgrade = true
+  skip_final_snapshot        = true
+  deletion_protection        = false
 
   tags = local.common_tags
 }

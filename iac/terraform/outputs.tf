@@ -23,6 +23,11 @@ output "db_host" {
   value       = module.us_east_1.db_host
 }
 
+output "db_read_replica_endpoint" {
+  description = "Endpoint da read replica em eu-central-1 (somente leitura)"
+  value       = module.eu_central_1.db_read_replica_endpoint
+}
+
 output "db_secret_name" {
   description = "Nome do secret do banco (regiao primaria)"
   value       = module.us_east_1.db_secret_name

@@ -15,6 +15,11 @@ variable "db_instance_identifier" {
   description = "Identificador da instancia RDS monitorada no dashboard."
 }
 
+variable "db_read_replica_identifier" {
+  type        = string
+  description = "Identificador da read replica RDS monitorada no dashboard."
+}
+
 variable "us_east_1_load_balancer_full_name" {
   type        = string
   description = "arn_suffix do ALB da regiao us-east-1 (app/<nome>/<id>)."

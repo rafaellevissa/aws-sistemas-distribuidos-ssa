@@ -44,6 +44,21 @@ output "db_host" {
   value       = var.create_database ? aws_db_instance.this[0].address : ""
 }
 
+output "db_arn" {
+  description = "ARN da instancia RDS primaria (vazio em regioes secundarias)"
+  value       = var.create_database ? aws_db_instance.this[0].arn : ""
+}
+
+output "db_read_replica_endpoint" {
+  description = "Endpoint da read replica (vazio quando nao criada)"
+  value       = var.create_db_read_replica ? aws_db_instance.read_replica[0].address : ""
+}
+
+output "db_read_replica_identifier" {
+  description = "Identificador da read replica (vazio quando nao criada)"
+  value       = var.create_db_read_replica ? aws_db_instance.read_replica[0].identifier : ""
+}
+
 output "db_secret_name" {
   description = "Nome do secret do banco (vazio em regioes secundarias)"
   value       = var.create_database ? aws_secretsmanager_secret.db[0].name : ""

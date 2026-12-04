@@ -163,3 +163,28 @@ resource "aws_security_group" "rds" {
     create_before_destroy = true
   }
 }
+
+resource "aws_security_group" "rds_replica" {
+  count = var.create_db_read_replica ? 1 : 0
+
+  name_prefix = "${var.environment_name}-rds-replica-"
+  description = "Permite acesso ao MySQL da read replica pela aplicacao nesta regiao"
+  vpc_id      = aws_vpc.this.id
+
+  ingress {
+    description     = "MySQL a partir das instancias da aplicacao"
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ec2.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = merge(local.common_tags, { Name = "${var.environment_name}-rds-replica-sg" })
+}

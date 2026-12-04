@@ -6,12 +6,14 @@ arquitetura multi-região da palestra "Engenharia do Caos e Escalabilidade":
 - **us-east-1** (região primária): VPC, ALB, ASG (multi-AZ), WAF, ECR, **RDS MySQL**,
   **Secrets Manager**, **S3** (bucket global), CloudWatch Log Group.
 - **eu-central-1** (região secundária): mesma stack de compute/rede, consumindo o
-  banco, o secret, o bucket S3 e o ECR da região primária. As instâncias fazem
-  login no ECR de `us-east-1` mesmo estando em `eu-central-1`.
+  banco e o secret da região primária, com uma read replica MySQL local. Também
+  consome o bucket S3 e o ECR de `us-east-1`; as instâncias fazem login no ECR da
+  região primária mesmo estando em `eu-central-1`.
 - **Route53**: registro `A` com *latency routing* apontando para o ALB de cada região.
 - **CloudWatch Dashboard**: requests por ALB, CPU por ASG, requests por instância
   e logs recentes da aplicação por região, além de CPU, conexões e armazenamento
-  livre do RDS em `us-east-1`.
+  livre do RDS em `us-east-1` e latência de replicação/CPU da read replica em
+  `eu-central-1`.
 
 Tudo é provisionado por um **único `terraform apply`** (uma raiz com dois providers
 AWS por alias de região).
@@ -24,13 +26,13 @@ iac/terraform/
 ├── providers.tf               # providers aws.us_east_1 e aws.eu_central_1
 ├── main.tf                    # orquestra as 2 regiões + Route53 + dashboard
 ├── variables.tf               # variáveis da raiz (com defaults = CloudFormation)
-├── outputs.tf                 # outputs (DNS, ECR, DB, dashboard, ASGs...)
+├── outputs.tf                 # outputs (DNS, ECR, DB, read replica, dashboard...)
 ├── backend.hcl.example        # modelo de config do backend S3
 ├── terraform.tfvars.example   # modelo de variáveis
 └── modules/
     ├── region-stack/          # módulo reutilizável por região (elimina duplicação)
     │   ├── networking.tf      # VPC, subnets multi-AZ, IGW, route table, SGs
-    │   ├── data.tf            # RDS + Secret + ECR + S3 (condicionais por flag)
+    │   ├── data.tf            # RDS + read replica + Secret + ECR + S3
     │   ├── iam.tf             # roles/instance profile + log group
     │   ├── loadbalancer.tf    # ALB + target group + listener
     │   ├── waf.tf             # WAFv2 (Common Rule Set + regra custom /upload)
@@ -42,7 +44,8 @@ iac/terraform/
 > **Por que o Terraform ficou menor que o CloudFormation?** As duas regiões eram
 > arquivos YAML quase idênticos. Aqui as duas regiões reusam o mesmo módulo
 > `region-stack`; a diferença é só o valor das flags (`create_database`,
-> `create_s3_bucket`, `create_ecr_repository`) e o provider passado.
+> `create_s3_bucket`, `create_ecr_repository`, `create_db_read_replica`) e o
+> provider passado.
 
 ## Pré-requisitos
 
