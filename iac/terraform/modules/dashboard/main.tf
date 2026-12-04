@@ -119,6 +119,32 @@ resource "aws_cloudwatch_dashboard" "requests" {
           stacked = false
           query   = "SOURCE '${var.log_group_name}' | filter type = 'request' and userAgent not like /ELB-HealthChecker/ | stats count(*) as requests by bin(1m), @logStream"
         }
+      },
+      {
+        type   = "log"
+        x      = 0
+        y      = 18
+        width  = 12
+        height = 8
+        properties = {
+          title  = "Logs recentes da aplicação (us-east-1)"
+          region = "us-east-1"
+          view   = "table"
+          query  = "SOURCE '${var.log_group_name}' | fields @timestamp, @message, @logStream | sort @timestamp desc | limit 20"
+        }
+      },
+      {
+        type   = "log"
+        x      = 12
+        y      = 18
+        width  = 12
+        height = 8
+        properties = {
+          title  = "Logs recentes da aplicação (eu-central-1)"
+          region = "eu-central-1"
+          view   = "table"
+          query  = "SOURCE '${var.log_group_name}' | fields @timestamp, @message, @logStream | sort @timestamp desc | limit 20"
+        }
       }
     ]
   })

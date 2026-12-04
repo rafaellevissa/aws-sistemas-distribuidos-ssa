@@ -9,7 +9,8 @@ arquitetura multi-região da palestra "Engenharia do Caos e Escalabilidade":
   banco, o secret, o bucket S3 e o ECR da região primária. As instâncias fazem
   login no ECR de `us-east-1` mesmo estando em `eu-central-1`.
 - **Route53**: registro `A` com *latency routing* apontando para o ALB de cada região.
-- **CloudWatch Dashboard**: requests por ALB, CPU por ASG e requests por instância.
+- **CloudWatch Dashboard**: requests por ALB, CPU por ASG, requests por instância
+  e logs recentes da aplicação por região.
 
 Tudo é provisionado por um **único `terraform apply`** (uma raiz com dois providers
 AWS por alias de região).
