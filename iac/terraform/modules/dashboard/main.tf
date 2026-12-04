@@ -145,6 +145,61 @@ resource "aws_cloudwatch_dashboard" "requests" {
           view   = "table"
           query  = "SOURCE '${var.log_group_name}' | fields @timestamp, @message, @logStream | sort @timestamp desc | limit 20"
         }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 26
+        width  = 8
+        height = 6
+        properties = {
+          title   = "RDS - CPU Utilization"
+          region  = "us-east-1"
+          view    = "timeSeries"
+          stacked = false
+          period  = 300
+          stat    = "Average"
+          yAxis   = { left = { min = 0, max = 100 } }
+          metrics = [
+            ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", var.db_instance_identifier]
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 8
+        y      = 26
+        width  = 8
+        height = 6
+        properties = {
+          title   = "RDS - Database Connections"
+          region  = "us-east-1"
+          view    = "timeSeries"
+          stacked = false
+          period  = 300
+          stat    = "Maximum"
+          metrics = [
+            ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", var.db_instance_identifier]
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 16
+        y      = 26
+        width  = 8
+        height = 6
+        properties = {
+          title   = "RDS - Free Storage Space"
+          region  = "us-east-1"
+          view    = "timeSeries"
+          stacked = false
+          period  = 300
+          stat    = "Average"
+          metrics = [
+            ["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", var.db_instance_identifier]
+          ]
+        }
       }
     ]
   })

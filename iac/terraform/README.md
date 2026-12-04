@@ -10,7 +10,8 @@ arquitetura multi-região da palestra "Engenharia do Caos e Escalabilidade":
   login no ECR de `us-east-1` mesmo estando em `eu-central-1`.
 - **Route53**: registro `A` com *latency routing* apontando para o ALB de cada região.
 - **CloudWatch Dashboard**: requests por ALB, CPU por ASG, requests por instância
-  e logs recentes da aplicação por região.
+  e logs recentes da aplicação por região, além de CPU, conexões e armazenamento
+  livre do RDS em `us-east-1`.
 
 Tudo é provisionado por um **único `terraform apply`** (uma raiz com dois providers
 AWS por alias de região).

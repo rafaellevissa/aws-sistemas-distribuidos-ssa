@@ -10,6 +10,11 @@ variable "log_group_name" {
   default     = "/unifan/caos-demo-api"
 }
 
+variable "db_instance_identifier" {
+  type        = string
+  description = "Identificador da instancia RDS monitorada no dashboard."
+}
+
 variable "us_east_1_load_balancer_full_name" {
   type        = string
   description = "arn_suffix do ALB da regiao us-east-1 (app/<nome>/<id>)."

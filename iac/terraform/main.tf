@@ -127,8 +127,9 @@ module "dashboard" {
     aws = aws.us_east_1
   }
 
-  dashboard_name = "${var.environment_name}-requests"
-  log_group_name = var.log_group_name
+  dashboard_name         = "${var.environment_name}-requests"
+  log_group_name         = var.log_group_name
+  db_instance_identifier = "${var.environment_name}-mysql"
 
   us_east_1_load_balancer_full_name = module.us_east_1.load_balancer_full_name
   us_east_1_target_group_full_name  = module.us_east_1.target_group_full_name
