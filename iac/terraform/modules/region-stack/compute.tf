@@ -4,16 +4,17 @@
 # ============================================================================
 locals {
   user_data = templatefile("${path.module}/templates/user-data.sh.tftpl", {
-    db_secret_name   = local.db_secret_name
-    db_secret_region = local.db_secret_region
-    db_host          = local.db_host
-    db_name          = var.db_name
-    region           = local.region
-    account_id       = local.account_id
-    image_uri        = local.image_uri
-    s3_bucket_name   = local.s3_bucket_name
-    s3_bucket_region = local.s3_bucket_region
-    log_group_name   = var.log_group_name
+    db_secret_name        = local.db_secret_name
+    db_secret_region      = local.db_secret_region
+    db_host               = local.db_host
+    ecr_repository_region = var.ecr_repository_region
+    db_name               = var.db_name
+    region                = local.region
+    account_id            = local.account_id
+    image_uri             = local.image_uri
+    s3_bucket_name        = local.s3_bucket_name
+    s3_bucket_region      = local.s3_bucket_region
+    log_group_name        = var.log_group_name
   })
 }
 

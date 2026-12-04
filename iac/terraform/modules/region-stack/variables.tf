@@ -15,6 +15,18 @@ variable "ecr_repository_name" {
   default     = "unifan-sistemas-distribuidos-terraform"
 }
 
+variable "ecr_repository_region" {
+  type        = string
+  description = "Regiao do repositorio ECR compartilhado pelas stacks."
+  default     = "us-east-1"
+}
+
+variable "create_ecr_repository" {
+  type        = bool
+  description = "Se true, cria o repositorio ECR nesta regiao."
+  default     = false
+}
+
 variable "image_tag" {
   type        = string
   description = "Tag da imagem no ECR que as instancias EC2 devem puxar."

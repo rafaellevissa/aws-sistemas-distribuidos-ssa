@@ -6,7 +6,8 @@ arquitetura multi-região da palestra "Engenharia do Caos e Escalabilidade":
 - **us-east-1** (região primária): VPC, ALB, ASG (multi-AZ), WAF, ECR, **RDS MySQL**,
   **Secrets Manager**, **S3** (bucket global), CloudWatch Log Group.
 - **eu-central-1** (região secundária): mesma stack de compute/rede, consumindo o
-  banco, o secret e o bucket S3 da região primária.
+  banco, o secret, o bucket S3 e o ECR da região primária. As instâncias fazem
+  login no ECR de `us-east-1` mesmo estando em `eu-central-1`.
 - **Route53**: registro `A` com *latency routing* apontando para o ALB de cada região.
 - **CloudWatch Dashboard**: requests por ALB, CPU por ASG e requests por instância.
 
@@ -39,7 +40,7 @@ iac/terraform/
 > **Por que o Terraform ficou menor que o CloudFormation?** As duas regiões eram
 > arquivos YAML quase idênticos. Aqui as duas regiões reusam o mesmo módulo
 > `region-stack`; a diferença é só o valor das flags (`create_database`,
-> `create_s3_bucket`) e o provider passado.
+> `create_s3_bucket`, `create_ecr_repository`) e o provider passado.
 
 ## Pré-requisitos
 

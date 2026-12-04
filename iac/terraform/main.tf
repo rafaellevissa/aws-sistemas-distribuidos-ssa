@@ -3,6 +3,11 @@
 # Um unico `terraform apply` provisiona toda a arquitetura multi-regiao.
 # ============================================================================
 
+moved {
+  from = module.us_east_1.aws_ecr_repository.app
+  to   = module.us_east_1.aws_ecr_repository.app[0]
+}
+
 # ----------------------------------------------------------------------------
 # Regiao PRIMARIA (us-east-1): cria RDS, Secret e o bucket S3 (global).
 # ----------------------------------------------------------------------------
@@ -13,15 +18,17 @@ module "us_east_1" {
     aws = aws.us_east_1
   }
 
-  environment_name    = var.environment_name
-  region              = "us-east-1"
-  ecr_repository_name = var.ecr_repository_name
-  image_tag           = var.image_tag
-  instance_type       = var.instance_type
-  asg_min_size        = var.asg_min_size
-  asg_max_size        = var.asg_max_size
-  log_group_name      = var.log_group_name
-  log_retention_days  = var.log_retention_days
+  environment_name      = var.environment_name
+  region                = "us-east-1"
+  ecr_repository_name   = var.ecr_repository_name
+  ecr_repository_region = "us-east-1"
+  create_ecr_repository = true
+  image_tag             = var.image_tag
+  instance_type         = var.instance_type
+  asg_min_size          = var.asg_min_size
+  asg_max_size          = var.asg_max_size
+  log_group_name        = var.log_group_name
+  log_retention_days    = var.log_retention_days
 
   # Regiao primaria: cria banco + Secret + bucket S3.
   create_database      = true
@@ -45,15 +52,17 @@ module "eu_central_1" {
     aws = aws.eu_central_1
   }
 
-  environment_name    = var.environment_name
-  region              = "eu-central-1"
-  ecr_repository_name = var.ecr_repository_name
-  image_tag           = var.image_tag
-  instance_type       = var.instance_type
-  asg_min_size        = var.asg_min_size
-  asg_max_size        = var.asg_max_size
-  log_group_name      = var.log_group_name
-  log_retention_days  = var.log_retention_days
+  environment_name      = var.environment_name
+  region                = "eu-central-1"
+  ecr_repository_name   = var.ecr_repository_name
+  ecr_repository_region = "us-east-1"
+  create_ecr_repository = false
+  image_tag             = var.image_tag
+  instance_type         = var.instance_type
+  asg_min_size          = var.asg_min_size
+  asg_max_size          = var.asg_max_size
+  log_group_name        = var.log_group_name
+  log_retention_days    = var.log_retention_days
 
   # Regiao secundaria: NAO cria banco/S3; consome os da primaria.
   create_database  = false

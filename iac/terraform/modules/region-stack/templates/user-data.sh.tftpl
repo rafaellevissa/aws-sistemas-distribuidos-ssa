@@ -18,7 +18,7 @@ DB_PASS=$(echo $SECRET_JSON | jq -r .password)
 DB_HOST=${db_host}
 
 # 3. Login no ECR e pull da imagem
-aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${account_id}.dkr.ecr.${region}.amazonaws.com
+aws ecr get-login-password --region ${ecr_repository_region} | docker login --username AWS --password-stdin ${account_id}.dkr.ecr.${ecr_repository_region}.amazonaws.com
 IMAGE_URI="${image_uri}"
 
 docker pull $IMAGE_URI || true

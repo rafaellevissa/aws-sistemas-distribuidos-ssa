@@ -30,12 +30,12 @@ output "app_log_group_name" {
 
 output "ecr_repository_url" {
   description = "URL do repositorio ECR"
-  value       = aws_ecr_repository.app.repository_url
+  value       = var.create_ecr_repository ? aws_ecr_repository.app[0].repository_url : ""
 }
 
 output "ecr_repository_name" {
   description = "Nome do repositorio ECR"
-  value       = aws_ecr_repository.app.name
+  value       = var.create_ecr_repository ? aws_ecr_repository.app[0].name : ""
 }
 
 # ---- Outputs do banco (so preenchidos na regiao primaria) ----

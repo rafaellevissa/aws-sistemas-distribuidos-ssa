@@ -69,6 +69,7 @@ resource "aws_db_instance" "this" {
 # Repositorio de imagens Docker imutaveis.
 # ============================================================================
 resource "aws_ecr_repository" "app" {
+  count        = var.create_ecr_repository ? 1 : 0
   name         = var.ecr_repository_name
   force_delete = true # equivalente ao EmptyOnDelete do CloudFormation
 

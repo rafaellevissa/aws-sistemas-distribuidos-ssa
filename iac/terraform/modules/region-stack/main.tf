@@ -31,7 +31,7 @@ locals {
   region           = data.aws_region.current.region
   s3_bucket_name   = var.s3_bucket_name != "" ? var.s3_bucket_name : "aula-pratica-imagens-${local.account_id}"
   s3_bucket_region = var.s3_bucket_region != "" ? var.s3_bucket_region : local.region
-  image_uri        = "${local.account_id}.dkr.ecr.${local.region}.amazonaws.com/${var.ecr_repository_name}:${var.image_tag}"
+  image_uri        = "${local.account_id}.dkr.ecr.${var.ecr_repository_region}.amazonaws.com/${var.ecr_repository_name}:${var.image_tag}"
 
   # Na regiao primaria o banco e criado localmente; nas secundarias vem por variavel.
   db_host          = var.create_database ? aws_db_instance.this[0].address : var.db_host
